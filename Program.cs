@@ -113,7 +113,7 @@ static void SearchEventsMenu(TicketService service)
 
     if (results.Count == 0)
     {
-        Console.WriteLine("No matching events found.");
+        Console.WriteLine("No events found.");
         return;
     }
 
