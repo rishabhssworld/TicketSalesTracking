@@ -38,21 +38,99 @@ public class TicketService
 
     public void AddEvent(Event newEvent)
     {
-        // TODO: Bhavesh — validate event details and reject duplicate IDs.
-        throw new NotImplementedException();
+        ValidateEvent(newEvent);
+
+        if (newEvent.EventId <= 0)
+        {
+            throw new ArgumentException("Event ID must be a positive number.");
+        }
+
+        if (Events.Any(e => e.EventId == newEvent.EventId))
+        {
+            throw new ArgumentException($"An event with ID {newEvent.EventId} already exists.");
+        }
+
+        newEvent.Title = newEvent.Title.Trim();
+        Events.Add(newEvent);
     }
 
     public List<Event> SearchEvents(string searchTerm)
     {
-        // TODO: Bhavesh — search by event ID or title.
-        throw new NotImplementedException();
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            return Events.ToList();
+        }
+
+        string term = searchTerm.Trim();
+        bool isNumber = int.TryParse(term, out int id);
+
+        return Events
+            .Where(e => (isNumber && e.EventId == id)
+                     || e.Title.Contains(term, StringComparison.OrdinalIgnoreCase))
+            .ToList();
     }
 
     public void UpdateEvent(Event updatedEvent)
     {
-        // TODO: Bhavesh — validate and update an existing event.
-        // Capacity must not fall below the number of active tickets sold.
-        throw new NotImplementedException();
+        ValidateEvent(updatedEvent);
+
+        Event? existing = FindEvent(updatedEvent.EventId);
+        if (existing == null)
+        {
+            throw new KeyNotFoundException($"No event found with ID {updatedEvent.EventId}.");
+        }
+
+        int ticketsSold = GetTicketsSold(existing.EventId);
+        if (updatedEvent.Capacity < ticketsSold)
+        {
+            throw new InvalidOperationException(
+                $"Capacity cannot be lower than the {ticketsSold} tickets already sold.");
+        }
+
+        existing.Title = updatedEvent.Title.Trim();
+        existing.Date = updatedEvent.Date;
+        existing.Capacity = updatedEvent.Capacity;
+        existing.TicketPrice = updatedEvent.TicketPrice;
+    }
+
+    public Event? FindEvent(int eventId)
+    {
+        return Events.FirstOrDefault(e => e.EventId == eventId);
+    }
+
+    public int GetTicketsSold(int eventId)
+    {
+        return Sales
+            .Where(s => s.EventId == eventId && !s.IsCancelled)
+            .Sum(s => s.Quantity);
+    }
+
+    private static void ValidateEvent(Event eventItem)
+    {
+        if (eventItem == null)
+        {
+            throw new ArgumentNullException(nameof(eventItem), "Event details are required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(eventItem.Title))
+        {
+            throw new ArgumentException("Event title cannot be empty.");
+        }
+
+        if (eventItem.Capacity <= 0)
+        {
+            throw new ArgumentException("Capacity must be greater than zero.");
+        }
+
+        if (eventItem.TicketPrice < 0)
+        {
+            throw new ArgumentException("Ticket price cannot be negative.");
+        }
+
+        if (eventItem.Date == default)
+        {
+            throw new ArgumentException("Event date is required.");
+        }
     }
 
     // Sales management — Ifesi
