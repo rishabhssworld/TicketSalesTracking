@@ -63,9 +63,23 @@ dotnet run
 Choose:
 
 - `1` — List events
+- `2` — Add event
+- `3` — Search events
+- `4` — Update event
 - `0` — Exit
 
 The repository is private. Team members must accept their invitations before cloning it.
+
+## Event Management (US01–US03)
+
+Implemented by Bhavesh in `TicketService.cs` and `Program.cs`.
+
+- **Add event (option 2):** checks for a positive and unique event ID, a non-empty title, a date, capacity above zero, and a price that is not negative.
+- **Search events (option 3):** finds events by event ID or by part of the title (not case-sensitive). Shows "No events found." when nothing matches.
+- **Update event (option 4):** finds the event by ID and lets the user change the title, date, capacity, or price. Pressing Enter keeps the current value. Capacity cannot be set below the number of active tickets already sold.
+- **Helper methods:** `FindEvent(id)` returns an event or null, and `GetTicketsSold(id)` totals active (not cancelled) ticket sales for an event. These can be reused by the sales features.
+
+Test cases and results are in [TESTING.md](TESTING.md).
 
 ## Project Files
 
@@ -105,7 +119,7 @@ The repository is private. Team members must accept their invitations before clo
 
 ## Current Limitations
 
-Only event listing and menu navigation are currently implemented.
+Event listing, adding, searching, and updating are implemented. Sales, cancellation, summaries, and saving are still in progress.
 
 Methods marked TODO throw NotImplementedException and are not connected to the menu.
 
