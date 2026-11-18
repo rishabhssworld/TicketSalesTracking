@@ -1,0 +1,30 @@
+[
+  {
+    "EventId": 101,
+    "Title": "Sudbury Music Night",
+    "Date": "2026-12-20T18:00:00",
+    "Capacity": 100,
+    "TicketPrice": 25.0
+  },
+  {
+    "EventId": 102,
+    "Title": "Comedy Evening",
+    "Date": "2026-12-22T19:00:00",
+    "Capacity": 60,
+    "TicketPrice": 15.0
+  },
+  {
+    "EventId": 103,
+    "Title": "Community Talent Show",
+    "Date": "2026-12-28T17:00:00",
+    "Capacity": 80,
+    "TicketPrice": 10.0
+  },
+  {
+    "EventId": 110,
+    "Title": "sudbury smashers event",
+    "Date": "2026-11-19T18:00:00",
+    "Capacity": 34,
+    "TicketPrice": 120
+  }
+]

@@ -1,7 +1,9 @@
 using System.Globalization;
 using TicketSalesTracking;
+using System.Text.Json;
 
 TicketService service = new TicketService();
+JsonStorage storage = new JsonStorage();
 
 while (true)
 {
@@ -11,6 +13,8 @@ while (true)
     Console.WriteLine("2. Add event");
     Console.WriteLine("3. Search events");
     Console.WriteLine("4. Update event");
+    Console.WriteLine("5. Save data");
+    Console.WriteLine("6. Load saved data");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -40,8 +44,57 @@ while (true)
             UpdateEventMenu(service);
             break;
 
+        case "5":
+        try
+        {
+            storage.SaveData(service.Events, service.Sales);
+            Console.WriteLine("Events and sales saved successfully.");
+        }
+        catch (Exception ex) when (
+            ex is IOException
+            || ex is UnauthorizedAccessException
+            || ex is JsonException)
+        {
+            Console.WriteLine($"Could not save data: {ex.Message}");
+        }
+        break;
+
+        case "6":
+        try
+        {
+            if (!File.Exists(Path.Combine("Data", "events.json"))
+                || !File.Exists(Path.Combine("Data", "sales.json")))
+            {
+                Console.WriteLine(
+                    "Saved files are missing. Current data was kept."
+                );
+                break;
+            }
+
+            // Read both files before changing the current data.
+            List<Event> loadedEvents = storage.LoadEvents();
+            List<Sale> loadedSales = storage.LoadSales();
+
+            service.Events.Clear();
+            service.Events.AddRange(loadedEvents);
+
+            service.Sales.Clear();
+            service.Sales.AddRange(loadedSales);
+
+            Console.WriteLine("Events and sales loaded successfully.");
+        }
+        catch (Exception ex) when (
+            ex is IOException
+            || ex is UnauthorizedAccessException
+            || ex is JsonException)
+        {
+            Console.WriteLine($"Could not load data: {ex.Message}");
+            Console.WriteLine("Current data was kept.");
+        }
+        break;
+
         default:
-            Console.WriteLine("Invalid option. Please enter a number from 0 to 4.");
+            Console.WriteLine("Invalid option. Please enter a number from 0 to 6.");
             break;
     }
 }
