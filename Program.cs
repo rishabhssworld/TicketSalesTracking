@@ -75,18 +75,15 @@ while (true)
             List<Event> loadedEvents = storage.LoadEvents();
             List<Sale> loadedSales = storage.LoadSales();
 
-            service.Events.Clear();
-            service.Events.AddRange(loadedEvents);
-
-            service.Sales.Clear();
-            service.Sales.AddRange(loadedSales);
+            service.ReplaceData(loadedEvents, loadedSales);
 
             Console.WriteLine("Events and sales loaded successfully.");
         }
         catch (Exception ex) when (
             ex is IOException
             || ex is UnauthorizedAccessException
-            || ex is JsonException)
+            || ex is JsonException
+            || ex is ArgumentException)
         {
             Console.WriteLine($"Could not load data: {ex.Message}");
             Console.WriteLine("Current data was kept.");
