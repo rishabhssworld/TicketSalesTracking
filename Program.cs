@@ -15,6 +15,10 @@ while (true)
     Console.WriteLine("4. Update event");
     Console.WriteLine("5. Save data");
     Console.WriteLine("6. Load saved data");
+    Console.WriteLine("7. View event sales summary");
+    Console.WriteLine("8. View all summaries by date");
+    Console.WriteLine("9. View sales grouped by event");
+    Console.WriteLine("10. Compare LINQ and loop ticket totals");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -90,8 +94,81 @@ while (true)
         }
         break;
 
+        case "7":
+        int? summaryEventId = ReadInt("\nEnter event ID: ");
+
+        if (summaryEventId != null)
+        {
+            try
+            {
+                Console.WriteLine(
+                    service.GetEventSummary(summaryEventId.Value)
+                );
+            }
+            catch (KeyNotFoundException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+        }
+        break;
+
+        case "8":
+        List<string> summaries = service.GetAllEventSummaries();
+
+        if (summaries.Count == 0)
+        {
+            Console.WriteLine("No events available.");
+        }
+        else
+        {
+            foreach (string summary in summaries)
+            {
+                Console.WriteLine();
+                Console.WriteLine(summary);
+            }
+        }
+        break;
+
+        case "9":
+        List<string> groupedSales = service.GetSalesGroupedByEvent();
+
+        if (groupedSales.Count == 0)
+        {
+            Console.WriteLine("No active sales available.");
+        }
+        else
+        {
+            foreach (string groupSummary in groupedSales)
+            {
+                Console.WriteLine();
+                Console.WriteLine(groupSummary);
+            }
+        }
+        break;
+
+        case "10":
+        int? comparisonId = ReadInt("\nEnter event ID: ");
+
+        if (comparisonId != null)
+        {
+            if (service.FindEvent(comparisonId.Value) == null)
+            {
+                Console.WriteLine(
+                    $"No event found with ID {comparisonId.Value}.");
+                break;
+            }
+
+            int linqTotal = service.GetTicketsSold(comparisonId.Value);
+            int loopTotal = service.GetTicketsSoldUsingLoop(comparisonId.Value);
+
+            Console.WriteLine($"LINQ total: {linqTotal}");
+            Console.WriteLine($"Loop total: {loopTotal}");
+            Console.WriteLine($"Results match: {linqTotal == loopTotal}");
+        }
+        break;
+
         default:
-            Console.WriteLine("Invalid option. Please enter a number from 0 to 6.");
+            Console.WriteLine("Invalid option. Please enter a number from 0 to 10.");
             break;
     }
 }
