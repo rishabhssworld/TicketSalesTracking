@@ -135,23 +135,63 @@ public class TicketService
 
     // Sales management — Ifesi
 
+
     public void RecordSale(Sale newSale)
     {
-        // TODO: Ifesi — validate the event, sale ID, quantity and buyer alias.
-        // Reject sales exceeding remaining capacity.
-        throw new NotImplementedException();
+        if (newSale == null)
+            throw new ArgumentNullException(nameof(newSale), "Sale details are required.");
+
+        if (newSale.SaleId <= 0)
+            throw new ArgumentException("Sale ID must be a positive number.");
+
+        if (Sales.Any(s => s.SaleId == newSale.SaleId))
+            throw new ArgumentException($"A sale with ID {newSale.SaleId} already exists.");
+
+        if (newSale.Quantity <= 0)
+            throw new ArgumentException("Quantity must be a positive whole number.");
+
+        if (string.IsNullOrWhiteSpace(newSale.BuyerAlias))
+            throw new ArgumentException("Buyer alias cannot be empty.");
+
+        Event? eventItem = FindEvent(newSale.EventId);
+        if (eventItem == null)
+            throw new ArgumentException($"No event found with ID {newSale.EventId}.");
+
+        int ticketsSold = GetTicketsSold(eventItem.EventId);
+        int remaining = eventItem.Capacity - ticketsSold;
+
+        if (newSale.Quantity > remaining)
+            throw new InvalidOperationException(
+                $"Not enough tickets. Only {remaining} remaining for this event.");
+
+        newSale.BuyerAlias = newSale.BuyerAlias.Trim();
+        newSale.Timestamp = DateTime.Now;
+        newSale.IsCancelled = false;
+        Sales.Add(newSale);
     }
 
     public void CancelSale(int saleId)
     {
-        // TODO: Ifesi — cancel an active sale before the event starts.
-        // Reject unknown sales and repeated cancellations.
-        throw new NotImplementedException();
+        Sale? sale = FindSale(saleId);
+        if (sale == null)
+            throw new KeyNotFoundException($"No sale found with ID {saleId}.");
+
+        if (sale.IsCancelled)
+            throw new InvalidOperationException("This sale is already cancelled.");
+
+        Event? eventItem = FindEvent(sale.EventId);
+        if (eventItem == null)
+            throw new InvalidOperationException("Related event not found.");
+
+        if (DateTime.Now >= eventItem.Date)
+            throw new InvalidOperationException("Cannot cancel a sale after the event has started.");
+
+        sale.IsCancelled = true;
     }
 
     public Sale? FindSale(int saleId)
     {
-        // TODO: Ifesi — return the matching sale, or null if not found.
-        throw new NotImplementedException();
+        return Sales.FirstOrDefault(s => s.SaleId == saleId);
+    }
     }
 }
