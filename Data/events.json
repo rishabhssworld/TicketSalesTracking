@@ -19,12 +19,5 @@
     "Date": "2026-12-28T17:00:00",
     "Capacity": 80,
     "TicketPrice": 10.0
-  },
-  {
-    "EventId": 110,
-    "Title": "sudbury smashers event",
-    "Date": "2026-11-19T18:00:00",
-    "Capacity": 34,
-    "TicketPrice": 120
   }
 ]

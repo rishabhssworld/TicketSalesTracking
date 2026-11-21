@@ -19,6 +19,9 @@ while (true)
     Console.WriteLine("8. View all summaries by date");
     Console.WriteLine("9. View sales grouped by event");
     Console.WriteLine("10. Compare LINQ and loop ticket totals");
+    Console.WriteLine("11. Record a ticket sale");
+    Console.WriteLine("12. Cancel a sale");
+    Console.WriteLine("13. Look up a sale");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -167,8 +170,20 @@ while (true)
         }
         break;
 
+        case "11":
+            RecordSaleMenu(service);
+            break;
+
+        case "12":
+            CancelSaleMenu(service);
+            break;
+
+        case "13":
+            LookupSaleMenu(service);
+            break;
+
         default:
-            Console.WriteLine("Invalid option. Please enter a number from 0 to 10.");
+            Console.WriteLine("Invalid option. Please enter a number from 0 to 13.");
             break;
     }
 }
@@ -350,4 +365,75 @@ static DateTime? ReadDate(string prompt)
 
     Console.WriteLine("Invalid date. Use the format yyyy-MM-dd HH:mm.");
     return null;
+}
+static void RecordSaleMenu(TicketService service)
+{
+    Console.WriteLine("\nRecord a ticket sale");
+
+    int? saleId = ReadInt("Sale ID: ");
+    if (saleId == null) return;
+
+    int? eventId = ReadInt("Event ID: ");
+    if (eventId == null) return;
+
+    int? quantity = ReadInt("Quantity: ");
+    if (quantity == null) return;
+
+    Console.Write("Buyer alias: ");
+    string alias = Console.ReadLine() ?? "";
+
+    Sale newSale = new Sale
+    {
+        SaleId = saleId.Value,
+        EventId = eventId.Value,
+        Quantity = quantity.Value,
+        BuyerAlias = alias
+    };
+
+    try
+    {
+        service.RecordSale(newSale);
+        Console.WriteLine("Sale recorded successfully.");
+    }
+    catch (Exception ex) when (ex is ArgumentException || ex is InvalidOperationException)
+    {
+        Console.WriteLine($"Could not record sale: {ex.Message}");
+    }
+}
+
+static void CancelSaleMenu(TicketService service)
+{
+    int? saleId = ReadInt("\nEnter the Sale ID to cancel: ");
+    if (saleId == null) return;
+
+    try
+    {
+        service.CancelSale(saleId.Value);
+        Console.WriteLine("Sale cancelled successfully.");
+    }
+    catch (Exception ex) when (ex is KeyNotFoundException || ex is InvalidOperationException)
+    {
+        Console.WriteLine($"Could not cancel sale: {ex.Message}");
+    }
+}
+
+static void LookupSaleMenu(TicketService service)
+{
+    int? saleId = ReadInt("\nEnter the Sale ID to look up: ");
+    if (saleId == null) return;
+
+    Sale? sale = service.FindSale(saleId.Value);
+    if (sale == null)
+    {
+        Console.WriteLine("No sale found with that ID.");
+        return;
+    }
+
+    Console.WriteLine();
+    Console.WriteLine($"Sale ID: {sale.SaleId}");
+    Console.WriteLine($"Event ID: {sale.EventId}");
+    Console.WriteLine($"Quantity: {sale.Quantity}");
+    Console.WriteLine($"Buyer: {sale.BuyerAlias}");
+    Console.WriteLine($"Time: {sale.Timestamp:yyyy-MM-dd HH:mm}");
+    Console.WriteLine($"Status: {(sale.IsCancelled ? "Cancelled" : "Active")}");
 }
