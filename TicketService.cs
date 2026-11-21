@@ -4,7 +4,7 @@ public class TicketService
 {
     public List<Event> Events { get; } = new();
     public List<Sale> Sales { get; } = new();
-
+    public Queue<WaitlistEntry> Waitlist { get; } = new();
     public TicketService()
     {
         Events.Add(new Event
@@ -189,9 +189,34 @@ public class TicketService
         sale.IsCancelled = true;
     }
 
-    public Sale? FindSale(int saleId)
+       public Sale? FindSale(int saleId)
     {
         return Sales.FirstOrDefault(s => s.SaleId == saleId);
     }
+
+    public void AddToWaitlist(int eventId, string buyerAlias, int quantity)
+    {
+        if (FindEvent(eventId) == null)
+            throw new ArgumentException($"No event found with ID {eventId}.");
+
+        if (string.IsNullOrWhiteSpace(buyerAlias))
+            throw new ArgumentException("Buyer alias cannot be empty.");
+
+        if (quantity <= 0)
+            throw new ArgumentException("Quantity must be a positive whole number.");
+
+        Waitlist.Enqueue(new WaitlistEntry
+        {
+            EventId = eventId,
+            BuyerAlias = buyerAlias.Trim(),
+            Quantity = quantity
+        });
     }
-}
+
+    public WaitlistEntry? ProcessNextWaitlist()
+    {
+        if (Waitlist.Count == 0)
+            return null;
+
+        return Waitlist.Dequeue();
+    }
