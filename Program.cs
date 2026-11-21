@@ -14,6 +14,8 @@ while (true)
     Console.WriteLine("5. Record a ticket sale");
     Console.WriteLine("6. Cancel a sale");
     Console.WriteLine("7. Look up a sale");
+    Console.WriteLine("8. Add to waiting list");
+    Console.WriteLine("9. Process next waiting list request");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -54,9 +56,17 @@ while (true)
         case "7":
             LookupSaleMenu(service);
             break;
+            
+        case "8":
+            AddToWaitlistMenu(service);
+            break;
+
+        case "9":
+            ProcessWaitlistMenu(service);
+            break;
 
         default:
-            Console.WriteLine("Invalid option. Please enter a number from 0 to 7.");
+            Console.WriteLine("Invalid option. Please enter a number from 0 to 9.");
             break;
     }
 }
@@ -309,4 +319,42 @@ static void LookupSaleMenu(TicketService service)
     Console.WriteLine($"Buyer: {sale.BuyerAlias}");
     Console.WriteLine($"Time: {sale.Timestamp:yyyy-MM-dd HH:mm}");
     Console.WriteLine($"Status: {(sale.IsCancelled ? "Cancelled" : "Active")}");
+}
+static void AddToWaitlistMenu(TicketService service)
+{
+    Console.WriteLine("\nAdd to waiting list");
+
+    int? eventId = ReadInt("Event ID: ");
+    if (eventId == null) return;
+
+    Console.Write("Buyer alias: ");
+    string alias = Console.ReadLine() ?? "";
+
+    int? quantity = ReadInt("Quantity: ");
+    if (quantity == null) return;
+
+    try
+    {
+        service.AddToWaitlist(eventId.Value, alias, quantity.Value);
+        Console.WriteLine("Added to waiting list.");
+    }
+    catch (ArgumentException ex)
+    {
+        Console.WriteLine($"Could not add to waiting list: {ex.Message}");
+    }
+}
+
+static void ProcessWaitlistMenu(TicketService service)
+{
+    WaitlistEntry? entry = service.ProcessNextWaitlist();
+    if (entry == null)
+    {
+        Console.WriteLine("Waiting list is empty.");
+        return;
+    }
+
+    Console.WriteLine("\nNext waiting list request:");
+    Console.WriteLine($"Event ID: {entry.EventId}");
+    Console.WriteLine($"Buyer: {entry.BuyerAlias}");
+    Console.WriteLine($"Quantity: {entry.Quantity}");
 }
