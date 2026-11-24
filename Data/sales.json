@@ -1,0 +1,26 @@
+[
+  {
+    "SaleId": 1,
+    "EventId": 101,
+    "Quantity": 3,
+    "BuyerAlias": "Buyer01",
+    "Timestamp": "2026-11-20T12:00:00",
+    "IsCancelled": false
+  },
+  {
+    "SaleId": 2,
+    "EventId": 101,
+    "Quantity": 2,
+    "BuyerAlias": "Buyer02",
+    "Timestamp": "2026-11-20T12:10:00",
+    "IsCancelled": false
+  },
+  {
+    "SaleId": 3,
+    "EventId": 101,
+    "Quantity": 4,
+    "BuyerAlias": "Buyer03",
+    "Timestamp": "2026-11-20T12:20:00",
+    "IsCancelled": true
+  }
+]

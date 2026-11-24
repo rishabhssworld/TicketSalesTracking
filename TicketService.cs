@@ -133,6 +133,128 @@ public class TicketService
         }
     }
 
+    public string GetEventSummary(int eventId)
+    {
+        Event? eventItem = FindEvent(eventId);
+
+        if (eventItem == null)
+        {
+            throw new KeyNotFoundException(
+                $"No event found with ID {eventId}.");
+        }
+
+        int ticketsSold = GetTicketsSold(eventId);
+        int remainingCapacity = eventItem.Capacity - ticketsSold;
+
+        decimal grossRevenue = Sales
+            .Where(s => s.EventId == eventId && !s.IsCancelled)
+            .Sum(s => s.Quantity * eventItem.TicketPrice);
+
+        return $"Event: {eventItem.Title}\n"
+            + $"Tickets sold: {ticketsSold}\n"
+            + $"Remaining capacity: {remainingCapacity}\n"
+            + $"Gross sales revenue: ${grossRevenue:F2}";
+    }
+
+    public List<string> GetAllEventSummaries()
+    {
+        return Events
+            .OrderBy(e => e.Date)
+            .ThenBy(e => e.EventId)
+            .Select(e => GetEventSummary(e.EventId))
+            .ToList();
+    }
+
+    public List<string> GetSalesGroupedByEvent()
+    {
+        return Sales
+            .Where(s => !s.IsCancelled)
+            .GroupBy(s => s.EventId)
+            .OrderBy(group => group.Key)
+            .Select(group =>
+                $"Event ID: {group.Key}\n"
+            + $"Active sales: {group.Count()}\n"
+            + $"Tickets sold: {group.Sum(s => s.Quantity)}")
+            .ToList();
+    }
+
+    public void ReplaceData(List<Event> loadedEvents, List<Sale> loadedSales)
+    {
+        // Validate everything before changing the current records.
+        foreach (Event eventItem in loadedEvents)
+        {
+            if (eventItem == null)
+            {
+                throw new ArgumentException(
+                    "Loaded events contain a null record.");
+            }
+            ValidateEvent(eventItem);
+
+            if (eventItem.EventId <= 0)
+            {
+                throw new ArgumentException("Event IDs must be positive.");
+            }
+        }
+
+        if (loadedEvents.Select(e => e.EventId).Distinct().Count()
+            != loadedEvents.Count)
+        {
+            throw new ArgumentException("Loaded events contain duplicate IDs.");
+        }
+
+        foreach (Sale sale in loadedSales)
+        {
+            if (sale == null)
+            {
+                throw new ArgumentException("Loaded sales contain a null record.");
+            }
+
+            if (sale.SaleId <= 0 || sale.Quantity <= 0)
+            {
+                throw new ArgumentException(
+                    "Sale IDs and quantities must be positive.");
+            }
+
+            if (string.IsNullOrWhiteSpace(sale.BuyerAlias)
+                || sale.Timestamp == default)
+            {
+                throw new ArgumentException(
+                    "Each sale needs a buyer alias and timestamp.");
+            }
+
+            if (!loadedEvents.Any(e => e.EventId == sale.EventId))
+            {
+                throw new ArgumentException(
+                    $"Sale {sale.SaleId} refers to a missing event.");
+            }
+        }
+
+        if (loadedSales.Select(s => s.SaleId).Distinct().Count()
+            != loadedSales.Count)
+        {
+            throw new ArgumentException("Loaded sales contain duplicate IDs.");
+        }
+
+        foreach (Event eventItem in loadedEvents)
+        {
+            long sold = loadedSales
+                .Where(s => s.EventId == eventItem.EventId && !s.IsCancelled)
+                .Sum(s => (long)s.Quantity);
+
+            if (sold > eventItem.Capacity)
+            {
+                throw new ArgumentException(
+                    $"Sales exceed capacity for event {eventItem.EventId}.");
+            }
+        }
+
+        Events.Clear();
+        Events.AddRange(loadedEvents);
+
+        Sales.Clear();
+        Sales.AddRange(loadedSales);
+    }
+
     // Sales management — Ifesi
 
 
@@ -219,4 +341,17 @@ public class TicketService
             return null;
 
         return Waitlist.Dequeue();
+    public int GetTicketsSoldUsingLoop(int eventId)
+    {
+        int total = 0;
+
+        foreach (Sale sale in Sales)
+        {
+            if (sale.EventId == eventId && !sale.IsCancelled)
+            {
+                total = checked(total + sale.Quantity);
+            }
+        }
+
+        return total;
     }

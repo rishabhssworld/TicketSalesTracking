@@ -1,7 +1,9 @@
 using System.Globalization;
 using TicketSalesTracking;
+using System.Text.Json;
 
 TicketService service = new TicketService();
+JsonStorage storage = new JsonStorage();
 
 while (true)
 {
@@ -11,11 +13,17 @@ while (true)
     Console.WriteLine("2. Add event");
     Console.WriteLine("3. Search events");
     Console.WriteLine("4. Update event");
-    Console.WriteLine("5. Record a ticket sale");
-    Console.WriteLine("6. Cancel a sale");
-    Console.WriteLine("7. Look up a sale");
-    Console.WriteLine("8. Add to waiting list");
-    Console.WriteLine("9. Process next waiting list request");
+    Console.WriteLine("5. Save data");
+    Console.WriteLine("6. Load saved data");
+    Console.WriteLine("7. View event sales summary");
+    Console.WriteLine("8. View all summaries by date");
+    Console.WriteLine("9. View sales grouped by event");
+    Console.WriteLine("10. Compare LINQ and loop ticket totals");
+    Console.WriteLine("11. Record a ticket sale");
+    Console.WriteLine("12. Cancel a sale");
+    Console.WriteLine("13. Look up a sale");
+    Console.WriteLine("14. Add to waiting list");
+    Console.WriteLine("15. Process next waiting list request");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -46,27 +54,147 @@ while (true)
             break;
 
         case "5":
+        try
+        {
+            storage.SaveData(service.Events, service.Sales);
+            Console.WriteLine("Events and sales saved successfully.");
+        }
+        catch (Exception ex) when (
+            ex is IOException
+            || ex is UnauthorizedAccessException
+            || ex is JsonException)
+        {
+            Console.WriteLine($"Could not save data: {ex.Message}");
+        }
+        break;
+
+        case "6":
+        try
+        {
+            if (!File.Exists(Path.Combine("Data", "events.json"))
+                || !File.Exists(Path.Combine("Data", "sales.json")))
+            {
+                Console.WriteLine(
+                    "Saved files are missing. Current data was kept."
+                );
+                break;
+            }
+
+            // Read both files before changing the current data.
+            List<Event> loadedEvents = storage.LoadEvents();
+            List<Sale> loadedSales = storage.LoadSales();
+
+            service.ReplaceData(loadedEvents, loadedSales);
+
+            Console.WriteLine("Events and sales loaded successfully.");
+        }
+        catch (Exception ex) when (
+            ex is IOException
+            || ex is UnauthorizedAccessException
+            || ex is JsonException
+            || ex is ArgumentException)
+        {
+            Console.WriteLine($"Could not load data: {ex.Message}");
+            Console.WriteLine("Current data was kept.");
+        }
+        break;
+
+        case "7":
+        int? summaryEventId = ReadInt("\nEnter event ID: ");
+
+        if (summaryEventId != null)
+        {
+            try
+            {
+                Console.WriteLine(
+                    service.GetEventSummary(summaryEventId.Value)
+                );
+            }
+            catch (KeyNotFoundException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+        }
+        break;
+
+        case "8":
+        List<string> summaries = service.GetAllEventSummaries();
+
+        if (summaries.Count == 0)
+        {
+            Console.WriteLine("No events available.");
+        }
+        else
+        {
+            foreach (string summary in summaries)
+            {
+                Console.WriteLine();
+                Console.WriteLine(summary);
+            }
+        }
+        break;
+
+        case "9":
+        List<string> groupedSales = service.GetSalesGroupedByEvent();
+
+        if (groupedSales.Count == 0)
+        {
+            Console.WriteLine("No active sales available.");
+        }
+        else
+        {
+            foreach (string groupSummary in groupedSales)
+            {
+                Console.WriteLine();
+                Console.WriteLine(groupSummary);
+            }
+        }
+        break;
+
+        case "10":
+        int? comparisonId = ReadInt("\nEnter event ID: ");
+
+        if (comparisonId != null)
+        {
+            if (service.FindEvent(comparisonId.Value) == null)
+            {
+                Console.WriteLine(
+                    $"No event found with ID {comparisonId.Value}.");
+                break;
+            }
+
+            int linqTotal = service.GetTicketsSold(comparisonId.Value);
+            int loopTotal = service.GetTicketsSoldUsingLoop(comparisonId.Value);
+
+            Console.WriteLine($"LINQ total: {linqTotal}");
+            Console.WriteLine($"Loop total: {loopTotal}");
+            Console.WriteLine($"Results match: {linqTotal == loopTotal}");
+        }
+        break;
+
+        case "11":
             RecordSaleMenu(service);
             break;
 
-        case "6":
+        case "12":
             CancelSaleMenu(service);
             break;
 
-        case "7":
+        case "13":
             LookupSaleMenu(service);
             break;
             
-        case "8":
+        case "14":
             AddToWaitlistMenu(service);
             break;
 
-        case "9":
+        case "15":
             ProcessWaitlistMenu(service);
             break;
 
         default:
-            Console.WriteLine("Invalid option. Please enter a number from 0 to 9.");
+            Console.WriteLine("Invalid option. Please enter a number from 0 to 15.");
+            break;
             break;
     }
 }
