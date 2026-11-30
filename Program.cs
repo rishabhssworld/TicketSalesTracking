@@ -195,7 +195,6 @@ while (true)
         default:
             Console.WriteLine("Invalid option. Please enter a number from 0 to 15.");
             break;
-            break;
     }
 }
 
