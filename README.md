@@ -12,133 +12,174 @@ Instructor: Dr. Habeeb Omotunde
 
 ## Project Overview
 
-We selected Option C: Ticket Sales and Tracking System.
+Option C: Ticket Sales and Tracking System.
 
-This C# console application will help a small event organizer manage events, record ticket sales, cancel sales, and check ticket availability and revenue.
+A C# console application for a small event organizer to manage events, record and cancel ticket sales, view reports, and simulate a waiting list.
 
-The application uses synthetic data and buyer aliases. It does not collect payments or real customer information.
+All supplied records are synthetic. Buyer aliases replace real customer information. The application does not collect payments.
 
-## Current Progress — Phase 1
+## Implemented Features
 
-The initial prototype includes:
-
-- A console menu.
-- Three sample events.
-- Event listing with ID, title, date, capacity, and ticket price.
-- Invalid menu option handling.
-- An exit option.
-- Event and Sale model classes.
-- Method placeholders for future event and sales operations.
-
-The team has also prepared draft user stories, acceptance criteria, a class diagram, collection choices, and a product backlog.
+- Add, list, search, and update events.
+- Record sales with unique IDs and capacity checks.
+- Cancel eligible sales and reject repeated cancellations.
+- Look up individual sales.
+- Calculate active tickets sold, remaining capacity, and revenue.
+- Display summaries sorted by date or revenue.
+- Group active sales by event.
+- Compare LINQ and loop ticket totals.
+- Save and load events and sales as JSON.
+- Reject missing, corrupted, or invalid loaded data while preserving current records.
+- Process waiting-list requests in arrival order using Queue<T>.
+- Supply three events and twelve sample sales.
 
 ## Build and Run
 
 ### Requirements
 
 - .NET 10 SDK
-- VS Code or Visual Studio with C# support
+- Terminal, VS Code, or Visual Studio with C# support
 
-### Instructions
-
-Clone the repository:
+### Commands
 
 ```bash
 git clone https://github.com/rishabhssworld/TicketSalesTracking.git
 cd TicketSalesTracking
+dotnet build
+dotnet run
 ```
 
-Build the application:
+The repository is private; access is required before cloning.
+
+Run the application from the project directory so it uses the supplied Data folder.
+
+The application starts with three sample events. Choose option 6 to load the supplied events and sales.
+
+## Menu
+
+| Option | Action                              |
+| ------ | ----------------------------------- |
+| 1      | List events                         |
+| 2      | Add event                           |
+| 3      | Search events                       |
+| 4      | Update event                        |
+| 5      | Save data                           |
+| 6      | Load saved data                     |
+| 7      | View event sales summary            |
+| 8      | View all summaries by date          |
+| 9      | View sales grouped by event         |
+| 10     | Compare LINQ and loop ticket totals |
+| 11     | Record a ticket sale                |
+| 12     | Cancel a sale                       |
+| 13     | Look up a sale                      |
+| 14     | Add to waiting list                 |
+| 15     | Process next waiting-list request   |
+| 16     | View summaries by revenue           |
+| 0      | Exit                                |
+
+Enter dates and times as `yyyy-MM-dd HH:mm`, for example `2026-12-20 18:00`.
+
+## Business Rules
+
+- Event and sale IDs must be positive and unique within their respective collections.
+- Event titles and buyer aliases cannot be blank.
+- Event capacity must be positive; ticket prices cannot be negative.
+- Sale quantities must be positive whole numbers.
+- A sale must refer to an existing event and cannot exceed remaining capacity.
+- Event capacity cannot be reduced below active tickets sold.
+- A sale can be cancelled only once and before its event starts.
+- Cancelled sales remain in the records but are excluded from active ticket totals and revenue.
+- Each new sale captures UnitPrice at the time of recording. Later event-price changes do not change earlier sales revenue.
+- Loaded sales must include a non-negative UnitPrice.
+
+## Collections and LINQ
+
+- `List<Event>` stores events.
+- `List<Sale>` stores sales, including cancelled records.
+- `Queue<WaitlistEntry>` processes waiting requests in first-in, first-out order.
+
+LINQ is used for searching and filtering, ticket totals, revenue calculations, date sorting, revenue sorting, and grouping active sales by event.
+
+The loop comparison applies the same event and cancellation filters as the LINQ ticket-total calculation.
+
+## JSON Storage
+
+Events and sales are saved using System.Text.Json:
+
+- `Data/events.json`
+- `Data/sales.json`
+
+Loading reads both files and validates their records before replacing either current list. Missing files, malformed JSON, and invalid records produce an error message.
+
+Older sales files without UnitPrice are rejected. Their known original sale prices must be added before loading; the application does not guess historical prices.
+
+Choose option 5 to save changes. Exiting does not save automatically. Saving overwrites the existing events and sales files.
+
+## Sample Data
+
+The supplied dataset contains three events and twelve sales, including three cancelled sales.
+
+Expected results after choosing option 6:
+
+| Event                       | Active tickets sold | Remaining capacity | Revenue |
+| --------------------------- | ------------------: | -----------------: | ------: |
+| 101 — Sudbury Music Night   |                  10 |                 90 | $250.00 |
+| 102 — Comedy Evening        |                  13 |                 47 | $195.00 |
+| 103 — Community Talent Show |                  23 |                 57 | $230.00 |
+
+Revenue sorting displays events in order 101, 103, 102.
+
+## Architecture and Files
+
+| File                       | Purpose                                                   |
+| -------------------------- | --------------------------------------------------------- |
+| Program.cs                 | Console presentation and input handling                   |
+| Event.cs                   | Event data model                                          |
+| Sale.cs                    | Sale data, recorded unit price, and cancellation status   |
+| WaitlistEntry.cs           | Waiting-request data model                                |
+| TicketService.cs           | Business operations, validation, collections, and reports |
+| JsonStorage.cs             | JSON serialization and file access                        |
+| Data/events.json           | Synthetic event records                                   |
+| Data/sales.json            | Synthetic sale records                                    |
+| TESTING.md                 | Manual test cases and recorded results                    |
+| DEFECT_LOG.md              | Discovered defects, fixes, and verification               |
+| TicketSalesTracking.csproj | Project configuration                                     |
+| TicketSalesTracking.sln    | Visual Studio solution                                    |
+
+## Testing
+
+Build with:
 
 ```bash
 dotnet build
 ```
 
-Run the application:
+Manual test steps, expected results, actual results, and statuses are recorded in [TESTING.md](TESTING.md).
 
-```bash
-dotnet run
-```
+Testing includes invalid input, duplicates, capacity boundaries, cancellation, JSON failures, save/reload, revenue preservation, sorting, and waiting-list order.
 
-Choose:
+Earlier test results identify historical datasets and menu versions. The current sample dataset has twelve sales.
 
-- `1` — List events
-- `2` — Add event
-- `3` — Search events
-- `4` — Update event
-- `0` — Exit
+See [DEFECT_LOG.md](DEFECT_LOG.md) for defect details.
 
-The repository is private. Team members must accept their invitations before cloning it.
+## Responsibilities
 
-## Event Management (US01–US03)
-
-Implemented by Bhavesh in `TicketService.cs` and `Program.cs`.
-
-- **Add event (option 2):** checks for a positive and unique event ID, a non-empty title, a date, capacity above zero, and a price that is not negative.
-- **Search events (option 3):** finds events by event ID or by part of the title (not case-sensitive). Shows "No events found." when nothing matches.
-- **Update event (option 4):** finds the event by ID and lets the user change the title, date, capacity, or price. Pressing Enter keeps the current value. Capacity cannot be set below the number of active tickets already sold.
-- **Helper methods:** `FindEvent(id)` returns an event or null, and `GetTicketsSold(id)` totals active (not cancelled) ticket sales for an event. These can be reused by the sales features.
-
-Test cases and results are in [TESTING.md](TESTING.md).
-
-## Project Files
-
-| File | Purpose |
-|---|---|
-| Program.cs | Console menu and event display |
-| Event.cs | Event information |
-| Sale.cs | Sale information and cancellation status |
-| TicketService.cs | Event and sale collections, sample events, and planned operations |
-| TicketSalesTracking.csproj | C# project configuration |
-| TicketSalesTracking.sln | Visual Studio solution |
-| .gitignore | Excludes generated files from Git |
-
-## Planned Features
-
-- Add, search, and update events.
-- Record sales and prevent overselling.
-- Cancel eligible sales and restore available capacity.
-- Look up individual sales.
-- Calculate tickets sold, remaining capacity, and gross sales revenue.
-- Implement at least five meaningful LINQ queries.
-- Compare one LINQ query with a loop implementation.
-- Save and load events and sales using JSON.
-- Handle missing or corrupted data files safely.
-- Simulate a waiting list using Queue<T>.
-- Include at least three events and twelve sample sales.
-- Complete testing, defect records, and supporting documentation.
-
-## Planned Responsibilities
-
-| Member | Main Responsibilities |
-|---|---|
-| Rishabh | Coordination, integration, LINQ summaries, and JSON persistence |
-| Bhavesh | Data model review and event management |
-| Ifesi | Sales, cancellation, sale lookup, and waiting list |
-| Everyone | Testing, documentation, and Git contributions |
+| Member   | Main responsibilities                                                          |
+| -------- | ------------------------------------------------------------------------------ |
+| Rishabh  | Coordination, integration, JSON persistence, LINQ summaries, and revenue fixes |
+| Bhavesh  | Event management, model review, and code review                                |
+| Ifesi    | Sales, cancellation, sale lookup, and waiting list                             |
+| Everyone | Testing, documentation, and Git contributions                                  |
 
 ## Current Limitations
 
-Event listing, adding, searching, and updating are implemented. Sales, cancellation, summaries, and saving are still in progress.
-
-Methods marked TODO throw NotImplementedException and are not connected to the menu.
-
-Sales data, business-rule validation, LINQ summaries, JSON persistence, and the waiting list are not implemented yet.
-
-Sample events are recreated whenever the application starts. Changes are not saved.
-
-## Initial Manual Checks
-
-| Check | Expected Result | Observed Result |
-|---|---|---|
-| Enter 1 | Display three sample events | Passed |
-| Enter an unsupported option | Display an invalid-option message | Passed |
-| Enter 0 | Exit the application | Passed |
-
-These checks cover the initial prototype. The full test matrix will be developed as features are implemented.
+- Waiting-list processing displays and removes the next request; it does not automatically create a sale or reserve tickets.
+- Waiting-list requests are held in memory and are not saved to JSON.
+- Saving events and sales uses two separate file writes, so a partial save is possible if one write fails.
+- The application is a local educational prototype without authentication or payment processing.
 
 ## AI Assistance
 
-ChatGPT assisted with drafting requirements, dividing the work, the initial design, and documentation. 
+ChatGPT assisted with drafting requirements, starter code, debugging, test instructions, dividing the work, the initial design, and documentation.
 
 Each team member is responsible for reviewing, understanding, and testing the code they implement.
