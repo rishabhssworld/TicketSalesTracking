@@ -24,6 +24,7 @@ while (true)
     Console.WriteLine("13. Look up a sale");
     Console.WriteLine("14. Add to waiting list");
     Console.WriteLine("15. Process next waiting list request");
+    Console.WriteLine("16. View summaries by revenue");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 
@@ -192,8 +193,25 @@ while (true)
             ProcessWaitlistMenu(service);
             break;
 
+        case "16":
+        List<string> revenueSummaries = service.GetEventSummariesByRevenue();
+
+        if (revenueSummaries.Count == 0)
+        {
+            Console.WriteLine("No events available.");
+        }
+        else
+        {
+            foreach (string summary in revenueSummaries)
+            {
+                Console.WriteLine();
+                Console.WriteLine(summary);
+            }
+        }
+        break;
+
         default:
-            Console.WriteLine("Invalid option. Please enter a number from 0 to 15.");
+            Console.WriteLine("Invalid option. Please enter a number from 0 to 16.");
             break;
     }
 }

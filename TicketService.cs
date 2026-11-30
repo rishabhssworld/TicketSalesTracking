@@ -167,6 +167,24 @@ public class TicketService
             .ToList();
     }
 
+    public List<string> GetEventSummariesByRevenue()
+    {
+        return Events
+            .Select(e => new
+            {
+                Event = e,
+                Revenue = Sales
+                    .Where(s => s.EventId == e.EventId && !s.IsCancelled)
+                    .Sum(s => s.Quantity * (s.UnitPrice
+                        ?? throw new InvalidOperationException(
+                            $"Sale {s.SaleId} is missing its unit price.")))
+            })
+            .OrderByDescending(item => item.Revenue)
+            .ThenBy(item => item.Event.EventId)
+            .Select(item => GetEventSummary(item.Event.EventId))
+            .ToList();
+    }
+
     public List<string> GetSalesGroupedByEvent()
     {
         return Sales
