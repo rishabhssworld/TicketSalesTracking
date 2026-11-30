@@ -21,11 +21,11 @@ Method: manual console tests using the three sample events (101, 102, 103)
 | T12 | US03       | Reject invalid capacity on update | 4 → 101, capacity 0                                                                           | Rejected with a clear message                      | "Could not update event: Capacity must be greater than zero."                 | Pass   |
 | T13 | Menu       | Invalid menu option               | 9                                                                                             | Invalid option message                             | "Invalid option. Please enter a number from 0 to 4."                          | Pass   |
 
-## Pending
+## Capacity Validation
 
-| ID  | User story | Test                                         | Expected result                                                              | Status                                                            |
-| --- | ---------- | -------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| T14 | US03       | Capacity cannot go below active tickets sold | Update rejected: "Capacity cannot be lower than the X tickets already sold." | Blocked — needs ticket sales (RecordSale) to be implemented first |
+| ID  | User story | Test                                         | Steps                                                             | Expected result                                                             | Actual result                                                                                 | Status |
+| --- | ---------- | -------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------ |
+| T14 | US03       | Capacity cannot go below active tickets sold | Load the 12-sale dataset; update event 101 capacity from 100 to 9 | Reject the update because 10 active tickets are sold; preserve capacity 100 | “Capacity cannot be lower than the 10 tickets already sold.” displayed; capacity remained 100 | Pass   |
 
 ## Defects
 
