@@ -20,8 +20,6 @@
 - **Status:** Resolved
 - **Resolved by:** Rishabh Bhutani
 
-## D03 — Revenue uses the current event price
-
 ## D03 — Revenue used the current event price
 
 - **Location:** Sale.cs and TicketService.cs
