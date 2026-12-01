@@ -22,9 +22,11 @@
 
 ## D03 — Revenue uses the current event price
 
-- **Location:** TicketService.GetEventSummary
-- **Problem:** Revenue is calculated using the event’s current ticket price. Changing that price would also change the reported revenue for earlier sales.
-- **Planned fix:** Store the price charged with each sale and calculate revenue using that recorded price.
-- **Verification:** Code inspection; a reproduction test and fix are still pending.
-- **Status:** Open
-- **Owner:** Rishabh Bhutani
+## D03 — Revenue used the current event price
+
+- **Location:** Sale.cs and TicketService.cs
+- **Problem:** Changing an event’s ticket price changed the reported revenue for earlier sales.
+- **Fix:** Added UnitPrice to each sale. RecordSale captures the event price when the sale is recorded, and revenue calculations use that stored price. Loaded sales with missing or negative prices are rejected.
+- **Verification:** T31 confirmed earlier revenue stayed at $125 after a price change. T32 confirmed new sales used the updated price, producing $185 total revenue. T33 confirmed the mixed-price totals survived saving and restarting.
+- **Status:** Resolved
+- **Resolved by:** Rishabh Bhutani

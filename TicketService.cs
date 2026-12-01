@@ -148,7 +148,9 @@ public class TicketService
 
         decimal grossRevenue = Sales
             .Where(s => s.EventId == eventId && !s.IsCancelled)
-            .Sum(s => s.Quantity * eventItem.TicketPrice);
+            .Sum(s => s.Quantity * (s.UnitPrice
+                ?? throw new InvalidOperationException(
+                    $"Sale {s.SaleId} is missing its unit price.")));
 
         return $"Event: {eventItem.Title}\n"
             + $"Tickets sold: {ticketsSold}\n"
@@ -162,6 +164,24 @@ public class TicketService
             .OrderBy(e => e.Date)
             .ThenBy(e => e.EventId)
             .Select(e => GetEventSummary(e.EventId))
+            .ToList();
+    }
+
+    public List<string> GetEventSummariesByRevenue()
+    {
+        return Events
+            .Select(e => new
+            {
+                Event = e,
+                Revenue = Sales
+                    .Where(s => s.EventId == e.EventId && !s.IsCancelled)
+                    .Sum(s => s.Quantity * (s.UnitPrice
+                        ?? throw new InvalidOperationException(
+                            $"Sale {s.SaleId} is missing its unit price.")))
+            })
+            .OrderByDescending(item => item.Revenue)
+            .ThenBy(item => item.Event.EventId)
+            .Select(item => GetEventSummary(item.Event.EventId))
             .ToList();
     }
 
@@ -209,23 +229,25 @@ public class TicketService
                 throw new ArgumentException("Loaded sales contain a null record.");
             }
 
+            if (sale.UnitPrice == null || sale.UnitPrice < 0)
+            {
+                throw new ArgumentException($"Sale {sale.SaleId} needs a non-negative unit price.");
+            }
+
             if (sale.SaleId <= 0 || sale.Quantity <= 0)
             {
-                throw new ArgumentException(
-                    "Sale IDs and quantities must be positive.");
+                throw new ArgumentException("Sale IDs and quantities must be positive.");
             }
 
             if (string.IsNullOrWhiteSpace(sale.BuyerAlias)
                 || sale.Timestamp == default)
             {
-                throw new ArgumentException(
-                    "Each sale needs a buyer alias and timestamp.");
+                throw new ArgumentException("Each sale needs a buyer alias and timestamp.");
             }
 
             if (!loadedEvents.Any(e => e.EventId == sale.EventId))
             {
-                throw new ArgumentException(
-                    $"Sale {sale.SaleId} refers to a missing event.");
+                throw new ArgumentException($"Sale {sale.SaleId} refers to a missing event.");
             }
         }
 
@@ -288,6 +310,7 @@ public class TicketService
 
         newSale.BuyerAlias = newSale.BuyerAlias.Trim();
         newSale.Timestamp = DateTime.Now;
+        newSale.UnitPrice = eventItem.TicketPrice;
         newSale.IsCancelled = false;
         Sales.Add(newSale);
     }
@@ -341,6 +364,7 @@ public class TicketService
             return null;
 
         return Waitlist.Dequeue();
+    }
     public int GetTicketsSoldUsingLoop(int eventId)
     {
         int total = 0;
@@ -355,3 +379,4 @@ public class TicketService
 
         return total;
     }
+}
