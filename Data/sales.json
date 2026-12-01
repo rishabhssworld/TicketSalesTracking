@@ -25,5 +25,86 @@
     "BuyerAlias": "Buyer03",
     "Timestamp": "2026-11-20T12:20:00",
     "IsCancelled": true
+  },
+  {
+    "SaleId": 4,
+    "EventId": 101,
+    "Quantity": 5,
+    "UnitPrice": 25.0,
+    "BuyerAlias": "Buyer04",
+    "Timestamp": "2026-11-21T10:00:00",
+    "IsCancelled": false
+  },
+  {
+    "SaleId": 5,
+    "EventId": 102,
+    "Quantity": 4,
+    "UnitPrice": 15.0,
+    "BuyerAlias": "Buyer05",
+    "Timestamp": "2026-11-21T11:00:00",
+    "IsCancelled": false
+  },
+  {
+    "SaleId": 6,
+    "EventId": 102,
+    "Quantity": 6,
+    "UnitPrice": 15.0,
+    "BuyerAlias": "Buyer06",
+    "Timestamp": "2026-11-22T09:00:00",
+    "IsCancelled": false
+  },
+  {
+    "SaleId": 7,
+    "EventId": 102,
+    "Quantity": 2,
+    "UnitPrice": 15.0,
+    "BuyerAlias": "Buyer07",
+    "Timestamp": "2026-11-22T10:00:00",
+    "IsCancelled": true
+  },
+  {
+    "SaleId": 8,
+    "EventId": 102,
+    "Quantity": 3,
+    "UnitPrice": 15.0,
+    "BuyerAlias": "Buyer08",
+    "Timestamp": "2026-11-23T14:00:00",
+    "IsCancelled": false
+  },
+  {
+    "SaleId": 9,
+    "EventId": 103,
+    "Quantity": 8,
+    "UnitPrice": 10.0,
+    "BuyerAlias": "Buyer09",
+    "Timestamp": "2026-11-24T10:00:00",
+    "IsCancelled": false
+  },
+  {
+    "SaleId": 10,
+    "EventId": 103,
+    "Quantity": 5,
+    "UnitPrice": 10.0,
+    "BuyerAlias": "Buyer10",
+    "Timestamp": "2026-11-25T11:00:00",
+    "IsCancelled": false
+  },
+  {
+    "SaleId": 11,
+    "EventId": 103,
+    "Quantity": 3,
+    "UnitPrice": 10.0,
+    "BuyerAlias": "Buyer11",
+    "Timestamp": "2026-11-26T12:00:00",
+    "IsCancelled": true
+  },
+  {
+    "SaleId": 12,
+    "EventId": 103,
+    "Quantity": 10,
+    "UnitPrice": 10.0,
+    "BuyerAlias": "Buyer12",
+    "Timestamp": "2026-11-27T15:00:00",
+    "IsCancelled": false
   }
 ]
